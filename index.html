@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUMIÈRE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0f;--panel:#16161d;--text:#f4f1ea;--muted:#a29f99;--gold:#e8b04a;--gold2:#f6d38a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100%}
+button{font-family:inherit;cursor:pointer}
+.view{display:none}.view.on{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.brand{font-family:'Bebas Neue',sans-serif;letter-spacing:3px;color:var(--gold);font-size:34px;text-shadow:0 0 18px #e8b04a55}
+
+/* ACCESSO */
+#vLogin{min-height:100vh;background:
+  linear-gradient(180deg,#000c,#000a 40%,#000e),url('copertina.png') center/cover no-repeat}
+#vLogin header{padding:22px 4vw}
+.loginbox{max-width:420px;margin:6vh auto 0;background:#000000c4;border-radius:10px;padding:44px 40px 50px}
+.loginbox h1{font-size:30px;font-weight:800;margin-bottom:26px}
+.field{position:relative;margin-bottom:16px}
+.field input{width:100%;background:#2b2b33cc;border:1px solid #5a5a66;border-radius:6px;color:var(--text);
+  font-size:16px;padding:24px 16px 8px;outline:none}
+.field input:focus{border-color:var(--gold)}
+.field label{position:absolute;left:16px;top:16px;color:var(--muted);font-size:16px;pointer-events:none;transition:.15s}
+.field input:focus+label,.field input:not(:placeholder-shown)+label{top:7px;font-size:11px}
+.primary{width:100%;background:var(--gold);color:#16110a;border:0;border-radius:6px;padding:14px;font-size:16px;font-weight:800;margin-top:10px}
+.primary:hover{background:var(--gold2)}
+.err{color:#ff8a6b;font-size:14px;min-height:20px;margin-top:10px}
+.small{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.5}
+
+/* PROFILI */
+#vProfiles{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center}
+#vProfiles.on{display:flex}
+#vProfiles h1{font-size:clamp(28px,5vw,48px);font-weight:500}
+.profile{background:none;border:0;color:var(--muted);font-size:18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.profile .av{width:140px;height:140px;border-radius:8px;background:url('copertina.png') 15% 45%/260% no-repeat;border:3px solid transparent;transition:.2s}
+.profile:hover{color:var(--text)}.profile:hover .av{border-color:var(--text)}
+
+/* HOME */
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:30px;padding:16px 4vw;
+  background:linear-gradient(#000d,#0000);transition:background .3s}
+.nav.solid{background:#0b0b0f}
+.nav a{color:#ddd;text-decoration:none;font-size:14px}.nav a.cur{color:#fff;font-weight:700}
+.nav .sp{flex:1}.nav .mini{width:32px;height:32px;border-radius:4px;background:url('copertina.png') 15% 45%/260%}
+@media(max-width:700px){.nav a{display:none}.brand{font-size:28px}}
+
+.hero{position:relative;height:92vh;min-height:560px;overflow:hidden}
+.hero .bgblur{position:absolute;inset:-40px;background:url('copertina.png') center/cover;filter:blur(30px) brightness(.45)}
+.hero .poster{position:absolute;right:0;top:0;bottom:0;width:min(62vw,720px);background:url('copertina.png') center 30%/cover;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 2%,transparent 40%),linear-gradient(90deg,#000b,transparent 60%)}
+.hero .info{position:absolute;z-index:2;left:4vw;bottom:22vh;max-width:520px}
+.tag{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:4px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.tag b{color:var(--gold);letter-spacing:4px}
+.hero h1{font-family:'Bebas Neue';font-size:clamp(64px,11vw,128px);line-height:.88;letter-spacing:2px}
+.top1{display:flex;align-items:center;gap:10px;margin:16px 0 12px;font-weight:700;font-size:18px}
+.top1 .badge{background:var(--gold);color:#16110a;font-size:10px;font-weight:800;line-height:1;padding:5px 5px 4px;border-radius:3px;text-align:center}
+.top1 .badge span{display:block;font-size:16px}
+.hero p{font-size:17px;line-height:1.45;color:#e6e2da;text-shadow:0 1px 3px #000}
+.btns{display:flex;gap:12px;margin-top:22px}
+.bplay,.binfo{border:0;border-radius:6px;padding:12px 26px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
+.bplay{background:#fff;color:#000}.bplay:hover{background:#ffffffcc}
+.binfo{background:#6d6d6eb3;color:#fff}.binfo:hover{background:#6d6d6e80}
+@media(max-width:700px){.hero .poster{width:100vw;-webkit-mask-image:linear-gradient(0deg,transparent 10%,#000 60%);mask-image:linear-gradient(0deg,transparent 10%,#000 60%)}
+  .hero .info{bottom:10vh;right:4vw}.hero p{font-size:15px}}
+
+.rows{position:relative;z-index:3;margin-top:-14vh;padding-bottom:60px}
+.row{margin:0 0 34px}
+.row h2{font-size:20px;font-weight:700;margin:0 4vw 12px}
+.scroller{display:flex;gap:10px;overflow-x:auto;padding:6px 4vw 18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+
+/* top 10 */
+.tenitem{flex:0 0 auto;display:flex;align-items:flex-end;scroll-snap-align:start;cursor:pointer;position:relative}
+.num{font-family:'Bebas Neue';font-size:190px;line-height:.75;color:var(--bg);-webkit-text-stroke:4px #6a6760;margin-right:-22px;position:relative;z-index:0;user-select:none}
+.tenitem .card{width:130px;height:190px;position:relative;z-index:1}
+.tenitem.live .num{-webkit-text-stroke-color:var(--gold)}
+
+.card{flex:0 0 auto;width:240px;height:135px;border-radius:6px;overflow:hidden;position:relative;scroll-snap-align:start;
+  cursor:pointer;transition:transform .25s,box-shadow .25s;background:#222}
+.card:hover{transform:scale(1.06);box-shadow:0 10px 30px #000c;z-index:5}
+.card .t{position:absolute;left:10px;right:10px;bottom:8px;font-family:'Bebas Neue';font-size:24px;letter-spacing:1px;line-height:1;text-shadow:0 2px 6px #000}
+.card .lock{position:absolute;top:8px;right:8px;font-size:11px;background:#000a;padding:3px 7px;border-radius:3px;color:#ccc}
+.card .new{position:absolute;top:0;left:8px;background:var(--gold);color:#16110a;font-size:10px;font-weight:800;padding:4px 6px;border-radius:0 0 3px 3px}
+.card.secret{background:url('copertina.png') center 30%/cover}
+.card.secret::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000c,transparent 55%)}
+.card.secret .t{z-index:2}
+.card.locked{filter:saturate(.7)}
+
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,80px);background:#222a;backdrop-filter:blur(10px);
+  border:1px solid #fff2;padding:12px 20px;border-radius:8px;font-size:15px;transition:transform .3s;z-index:60}
+.toast.on{transform:translate(-50%,0)}
+
+/* MODALE INFO */
+.modal{position:fixed;inset:0;background:#000b;z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex;animation:fade .3s}
+.mbox{background:var(--panel);border-radius:10px;max-width:640px;width:100%;overflow:hidden;position:relative}
+.mbox .mimg{height:300px;background:url('copertina.png') center 30%/cover;position:relative}
+.mbox .mimg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--panel),transparent 60%)}
+.mbox .mt{padding:0 28px 30px;margin-top:-60px;position:relative;z-index:2}
+.mbox h3{font-family:'Bebas Neue';font-size:60px;letter-spacing:2px;line-height:1}
+.meta{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:14px;margin:8px 0 14px}
+.meta .m{color:#46d369;font-weight:700}.meta .hd{border:1px solid #888;padding:0 5px;border-radius:3px;font-size:11px}
+.close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%;background:#181818;border:0;color:#fff;font-size:20px}
+
+/* PLAYER */
+#player{position:fixed;inset:0;background:#000;z-index:50;display:none;align-items:center;justify-content:center}
+#player.on{display:flex}
+#player video{max-width:100vw;max-height:100vh;width:auto;height:100vh;background:#000}
+#player .back{position:absolute;top:18px;left:18px;z-index:2;background:#0008;border:0;color:#fff;font-size:15px;padding:10px 16px;border-radius:6px}
+#ended{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000;z-index:3;overflow:hidden}
+#ended.on{display:flex}
+#ended .glow{position:absolute;inset:-60px;background:url('locandina.png') center/cover;filter:blur(40px) brightness(.5);opacity:0;transition:opacity 2s}
+#ended img{position:relative;z-index:1;max-height:92vh;max-width:92vw;border-radius:6px;box-shadow:0 20px 80px #000;
+  opacity:0;transform:scale(.85) translateY(30px);transition:opacity 1.6s ease,transform 2.2s cubic-bezier(.2,.8,.2,1)}
+#ended.show .glow{opacity:1}
+#ended.show img{opacity:1;transform:none}
+#snow{position:absolute;inset:0;z-index:2;pointer-events:none}
+#ended .endbtns{position:absolute;z-index:4;bottom:18px;right:18px;display:flex;gap:10px;opacity:0;transition:opacity 1s 3s}
+#ended.show .endbtns{opacity:1}
+#ended .endbtns button{background:#000a;border:1px solid #fff4;color:#fff;font-size:14px;padding:9px 14px;border-radius:6px;backdrop-filter:blur(6px)}
+</style>
+</head>
+<body>
+
+<!-- 1. ACCESSO -->
+<section class="view on" id="vLogin">
+  <header><div class="brand">LUMIÈRE</div></header>
+  <div class="loginbox">
+    <h1>Accedi</h1>
+    <form id="loginForm" autocomplete="off">
+      <div class="field"><input id="uName" placeholder=" " required><label for="uName">Nome</label></div>
+      <button class="primary" type="submit">Accedi</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+</section>
+
+<!-- 2. CHI GUARDA -->
+<section class="view" id="vProfiles">
+  <h1>Chi vuole guardare?</h1>
+  <button class="profile" id="profileBtn"><div class="av"></div><span id="profileName"></span></button>
+</section>
+
+<!-- 3. HOME -->
+<section class="view" id="vHome">
+  <nav class="nav" id="nav">
+    <div class="brand">LUMIÈRE</div>
+    <a class="cur" href="#">Home</a><a href="#">Serie TV</a><a href="#">Film</a><a href="#">Nuovi e popolari</a><a href="#">La mia lista</a>
+    <div class="sp"></div><div class="mini"></div>
+  </nav>
+
+  <div class="hero">
+    <div class="bgblur"></div><div class="poster"></div>
+    <div class="info">
+      <div class="tag"><b>L</b> FILM</div>
+      <h1>The Secret</h1>
+      <div class="top1"><div class="badge">TOP<span>10</span></div>N. 1 in Italia oggi</div>
+      <p id="heroText"></p>
+      <div class="btns">
+        <button class="bplay" data-play>▶ Riproduci</button>
+        <button class="binfo" id="infoBtn">ⓘ Altre info</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rows">
+    <div class="row"><h2>Top 10 film in Italia oggi</h2><div class="scroller" id="rowTop"></div></div>
+    <div class="row"><h2>Mission</h2><div class="scroller" id="rowMission"></div></div>
+    <div class="row"><h2>Continua a guardare</h2><div class="scroller" id="rowCont"></div></div>
+    <div class="row"><h2>Romantici</h2><div class="scroller" id="rowRom"></div></div>
+  </div>
+</section>
+
+<!-- MODALE ALTRE INFO -->
+<div class="modal" id="modal">
+  <div class="mbox">
+    <button class="close" id="closeModal">✕</button>
+    <div class="mimg"></div>
+    <div class="mt">
+      <h3>The Secret</h3>
+      <div class="meta"><span class="m">99% di compatibilità</span><span>2026</span><span class="hd">HD</span><span>1 episodio</span></div>
+      <p id="modalText" style="line-height:1.5"></p>
+      <div class="btns"><button class="bplay" data-play>▶ Riproduci</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER -->
+<div id="player">
+  <button class="back" id="backBtn">← Indietro</button>
+  <video id="video" src="the-secret.mp4" controls playsinline preload="metadata"></video>
+  <div id="ended">
+    <div class="glow"></div>
+    <img src="locandina.png" alt="Roccaraso, 6-8 gennaio">
+    <canvas id="snow"></canvas>
+    <div class="endbtns"><button id="muteBtn">🔊 Musica</button><button id="endBtn">Torna alla home</button></div>
+  </div>
+  <audio id="music" src="roccaraso.mp3" loop preload="auto"></audio>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= CONFIGURAZIONE ======================= */
+const CONFIG = {
+  nomeProfilo: "Piergius",
+  trama: "C'è un segreto che qualcuno custodisce da tempo. Oggi, finalmente, è il momento di scoprirlo.",
+  // titoli finti per i posti 2-10 e per le altre file (non riproducibili)
+  segnaposto: ["Mezzanotte a Roma","L'ultima estate","Onde","Stanza 214","Fuori orario","Il patto","Neon","Caffè per due","Lontano da qui","Tredici lettere","Sale","Polaroid","Due biglietti","Settembre","La promessa"],
+};
+/* =============================================================== */
+
+const $ = id => document.getElementById(id);
+const views = ['vLogin','vProfiles','vHome'];
+function show(id){views.forEach(v=>$(v).classList.toggle('on',v===id)); window.scrollTo(0,0);}
+
+$('profileName').textContent = CONFIG.nomeProfilo;
+$('heroText').textContent = CONFIG.trama;
+$('modalText').textContent = CONFIG.trama;
+
+// accesso finto: nulla viene inviato da nessuna parte
+$('loginForm').onsubmit = e => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  show('vProfiles');
+};
+$('profileBtn').onclick = () => show('vHome');
+
+// copertine segnaposto
+const grads = ['#3b1d5e,#c2416b','#0f3d3e,#5fb49c','#1d2b64,#f8cdda','#42275a,#734b6d','#232526,#c79a3b','#0b486b,#f56217',
+  '#614385,#516395','#16222a,#3a6073','#5c258d,#4389a2','#1e130c,#9a8478','#2c3e50,#fd746c','#000428,#004e92','#3a1c71,#ffaf7b','#134e5e,#71b280','#4b134f,#c94b4b'];
+let gi = 0;
+function ph(title, tall){
+  const g = grads[gi++ % grads.length];
+  return `<div class="card locked" data-locked style="background:linear-gradient(135deg,${g})${tall?';width:130px;height:190px':''}">
+    <span class="lock">Presto</span><div class="t">${title}</div></div>`;
+}
+const secret = (tall) => `<div class="card secret" data-play ${tall?'style="width:130px;height:190px"':''}>
+  <span class="new">NUOVO</span><div class="t">The Secret</div></div>`;
+
+const P = CONFIG.segnaposto;
+let topHtml = '';
+for (let i=1;i<=10;i++){
+  topHtml +=`<div class="tenitem ${i===1?'live':''}"><div class="num">${i}</div>${i===1?secret(true):ph(P[(i-2)%P.length],true)}</div>`;
+}
+$('rowTop').innerHTML = topHtml;
+$('rowMission').innerHTML = secret() + P.slice(4,10).map(t=>ph(t)).join('');
+$('rowCont').innerHTML = secret() + P.slice(9,13).map(t=>ph(t)).join('');
+$('rowRom').innerHTML = P.slice(2,9).map(t=>ph(t)).join('');
+// nelle copertine alte il riquadro interno non deve ingrandirsi due volte
+document.querySelectorAll('.tenitem .card').forEach(c=>c.style.flex='none');
+
+// interazioni
+const player = $('player'), video = $('video');
+function play(){
+  $('modal').classList.remove('on');
+  $('ended').classList.remove('on','show'); music.pause(); music.currentTime = 0;
+  player.classList.add('on');
+  video.currentTime = 0;
+  video.play().catch(()=>{});
+  if (player.requestFullscreen) player.requestFullscreen().catch(()=>{});
+}
+function stop(){
+  video.pause(); player.classList.remove('on');
+  $('ended').classList.remove('on','show'); music.pause(); snowing = false;
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+let tt;
+function toast(msg){ $('toast').textContent = msg; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>$('toast').classList.remove('on'),2200); }
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-play]')) return play();
+  if (e.target.closest('[data-locked]')) return toast('Non ancora disponibile 🔒');
+});
+$('infoBtn').onclick = () => $('modal').classList.add('on');
+$('closeModal').onclick = () => $('modal').classList.remove('on');
+$('modal').onclick = e => { if (e.target.id==='modal') $('modal').classList.remove('on'); };
+$('backBtn').onclick = stop;
+$('endBtn').onclick = stop;
+// finale: locandina che appare, neve e musica
+const music = $('music');
+let snowing = false;
+video.onended = () => {
+  $('ended').classList.add('on');
+  requestAnimationFrame(() => requestAnimationFrame(() => $('ended').classList.add('show')));
+  music.currentTime = 0; music.volume = 0;
+  music.play().catch(() => {});
+  let v = 0; const fade = setInterval(() => { v = Math.min(1, v + .05); music.volume = v; if (v >= 1) clearInterval(fade); }, 100);
+  $('muteBtn').textContent = '🔊 Musica';
+  startSnow();
+};
+$('muteBtn').onclick = () => {
+  if (music.paused) { music.play(); $('muteBtn').textContent = '🔊 Musica'; }
+  else { music.pause(); $('muteBtn').textContent = '🔇 Musica'; }
+};
+function startSnow(){
+  const cv = $('snow'), x = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const fl = Array.from({length:160}, () => ({x:Math.random()*cv.width, y:Math.random()*cv.height-cv.height,
+    r:1+Math.random()*3, s:.6+Math.random()*1.6, w:Math.random()*6.3}));
+  snowing = true;
+  (function f(){
+    if (!snowing) { x.clearRect(0,0,cv.width,cv.height); return; }
+    x.clearRect(0,0,cv.width,cv.height); x.fillStyle = '#fff';
+    fl.forEach(p => { p.y += p.s; p.w += .02; p.x += Math.sin(p.w)*.6;
+      if (p.y > cv.height) { p.y = -5; p.x = Math.random()*cv.width; }
+      x.globalAlpha = .8; x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); });
+    requestAnimationFrame(f);
+  })();
+}
+document.addEventListener('keydown', e => { if (e.key==='Escape') { stop(); $('modal').classList.remove('on'); } });
+addEventListener('scroll', () => $('nav').classList.toggle('solid', scrollY > 40));
+</script>
+</body>
+</html>
