@@ -71,7 +71,7 @@ button{font-family:inherit;cursor:pointer}
 .rows{position:relative;z-index:3;margin-top:-14vh;padding-bottom:60px}
 .row{margin:0 0 34px}
 .row h2{font-size:20px;font-weight:700;margin:0 4vw 12px}
-.scroller{display:flex;gap:10px;overflow-x:auto;padding:6px 4vw 18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.scroller{display:flex;gap:10px;overflow-x:auto;padding:12px 4vw 18px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .scroller::-webkit-scrollbar{display:none}
 
 /* top 10 */
@@ -110,7 +110,8 @@ button{font-family:inherit;cursor:pointer}
 /* PLAYER */
 #player{position:fixed;inset:0;background:#000;z-index:50;display:none;align-items:center;justify-content:center}
 #player.on{display:flex}
-#player video{max-width:100vw;max-height:100vh;width:auto;height:100vh;background:#000}
+#player{height:100dvh}
+#player video{width:100%;height:100%;object-fit:contain;background:#000}
 #player .back{position:absolute;top:18px;left:18px;z-index:2;background:#0008;border:0;color:#fff;font-size:15px;padding:10px 16px;border-radius:6px}
 #ended{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000;z-index:3;overflow:hidden}
 #ended.on{display:flex}
@@ -120,9 +121,33 @@ button{font-family:inherit;cursor:pointer}
 #ended.show .glow{opacity:1}
 #ended.show img{opacity:1;transform:none}
 #snow{position:absolute;inset:0;z-index:2;pointer-events:none}
-#ended .endbtns{position:absolute;z-index:4;bottom:18px;right:18px;display:flex;gap:10px;opacity:0;transition:opacity 1s 3s}
+#ended .endbtns{position:absolute;z-index:4;bottom:calc(18px + env(safe-area-inset-bottom));right:18px;display:flex;gap:10px;opacity:0;transition:opacity 1s 3s}
 #ended.show .endbtns{opacity:1}
 #ended .endbtns button{background:#000a;border:1px solid #fff4;color:#fff;font-size:14px;padding:9px 14px;border-radius:6px;backdrop-filter:blur(6px)}
+
+/* TELEFONO */
+@media (max-width:700px){
+  .loginbox{margin:4vh 16px 0;padding:32px 22px 36px}
+  .hero{height:auto;min-height:0;aspect-ratio:auto;padding-top:50vh;padding-bottom:10px}
+  .hero .poster{height:78vh;bottom:auto}
+  .hero::after{background:linear-gradient(0deg,var(--bg) 30%,transparent 62%)}
+  .hero .info{position:relative;left:auto;right:auto;bottom:auto;padding:0 5vw;max-width:none}
+  .hero h1{font-size:72px}
+  .top1{font-size:16px;margin:10px 0 8px}
+  .btns{margin-top:16px}
+  .bplay,.binfo{flex:1;justify-content:center;padding:12px 10px;font-size:16px}
+  .rows{margin-top:24px}
+  .row h2{font-size:17px}
+  .card{width:200px;height:113px}
+  .num{font-size:150px;-webkit-text-stroke-width:3px;margin-right:-18px}
+  .tenitem .card{width:110px;height:160px}
+  .card:hover{transform:none}
+  .mbox .mimg{height:220px}.mbox h3{font-size:46px}
+  #ended img{max-height:calc(100dvh - 140px);max-width:94vw;margin-bottom:70px}
+  #ended .endbtns{left:12px;right:12px;justify-content:center}
+  #ended .endbtns button{flex:1;font-size:15px;padding:12px}
+  #player .back{top:calc(12px + env(safe-area-inset-top));left:12px}
+}
 </style>
 </head>
 <body>
@@ -237,10 +262,10 @@ const grads = ['#3b1d5e,#c2416b','#0f3d3e,#5fb49c','#1d2b64,#f8cdda','#42275a,#7
 let gi = 0;
 function ph(title, tall){
   const g = grads[gi++ % grads.length];
-  return `<div class="card locked" data-locked style="background:linear-gradient(135deg,${g})${tall?';width:130px;height:190px':''}">
+  return `<div class="card locked" data-locked style="background:linear-gradient(135deg,${g})">
     <span class="lock">Presto</span><div class="t">${title}</div></div>`;
 }
-const secret = (tall) => `<div class="card secret" data-play ${tall?'style="width:130px;height:190px"':''}>
+const secret = (tall) => `<div class="card secret" data-play>
   <span class="new">NUOVO</span><div class="t">The Secret</div></div>`;
 
 const P = CONFIG.segnaposto;
@@ -256,13 +281,15 @@ $('rowRom').innerHTML = P.slice(2,9).map(t=>ph(t)).join('');
 document.querySelectorAll('.tenitem .card').forEach(c=>c.style.flex='none');
 
 // interazioni
-const player = $('player'), video = $('video');
+const player = $('player'), video = $('video'), music = $('music');
+let audioUnlocked = false;
 function play(){
   $('modal').classList.remove('on');
   $('ended').classList.remove('on','show'); music.pause(); music.currentTime = 0;
   player.classList.add('on');
   video.currentTime = 0;
   video.play().catch(()=>{});
+  if (!audioUnlocked) { music.muted = true; music.play().then(()=>{ music.pause(); music.muted = false; music.currentTime = 0; audioUnlocked = true; }).catch(()=>{ music.muted = false; }); }
   if (player.requestFullscreen) player.requestFullscreen().catch(()=>{});
 }
 function stop(){
@@ -283,7 +310,6 @@ $('modal').onclick = e => { if (e.target.id==='modal') $('modal').classList.remo
 $('backBtn').onclick = stop;
 $('endBtn').onclick = stop;
 // finale: locandina che appare, neve e musica
-const music = $('music');
 let snowing = false;
 video.onended = () => {
   $('ended').classList.add('on');
